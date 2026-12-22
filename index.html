@@ -1,0 +1,779 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>約瑟夫環芒星顯示器</title>
+    <!-- 引入 Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- 引入 Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', 'Noto Sans TC', sans-serif;
+            background-color: #0b0f19;
+            color: #e2e8f0;
+        }
+        /* 自訂捲軸樣式 */
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #1e293b;
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #475569;
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #64748b;
+        }
+        /* 畫布容器保持響應式 */
+        canvas {
+            display: block;
+            width: 100%;
+            height: 100%;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col bg-slate-950 text-slate-100 antialiased selection:bg-cyan-500 selection:text-white">
+
+    <!-- 頂部標題列 -->
+    <header class="w-full border-b border-slate-800/80 bg-slate-900/60 backdrop-blur-md sticky top-0 z-10">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+            <div>
+                <h1 class="text-xl sm:text-2xl font-bold bg-gradient-to-r from-cyan-400 via-blue-400 to-purple-400 bg-clip-text text-transparent">
+                    約瑟夫環芒星顯示器
+                </h1>
+                <p class="text-xs sm:text-sm text-slate-400 mt-0.5">
+                    以圓周排列 <span class="text-cyan-400 font-semibold">m</span> 個點，每次數 <span class="text-purple-400 font-semibold">n</span> 個點並依序連線（紀錄為 <span class="text-amber-300 font-mono">m-n</span>）
+                </p>
+            </div>
+            <div class="flex items-center gap-3">
+                <div id="statusBadge" class="px-3 py-1 rounded-full text-xs font-medium bg-slate-800 text-slate-300 border border-slate-700">
+                    準備就緒
+                </div>
+                <div class="px-3 py-1 rounded-full text-xs font-mono font-bold bg-cyan-950/60 text-cyan-300 border border-cyan-800/60" id="ruleDisplay">
+                    規則：17-3
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- 主要內容區 -->
+    <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 grid grid-cols-1 lg:grid-cols-12 gap-6">
+        
+        <!-- 左側：芒星視覺化畫布區 -->
+        <section class="lg:col-span-8 flex flex-col bg-slate-900/50 border border-slate-800 rounded-2xl p-3 sm:p-5 shadow-2xl relative overflow-hidden">
+            <!-- 畫布外框，依螢幕高度彈性放大並保持居中 -->
+            <div id="canvasContainer" class="relative w-full h-[65vh] sm:h-[75vh] lg:h-[80vh] mx-auto flex items-center justify-center rounded-xl bg-[radial-gradient(circle_at_center,_#162036_0%,_#090d16_75%)] border border-slate-800/60">
+                <canvas id="josephusCanvas"></canvas>
+                
+                <!-- 畫布中央浮動資訊 (顯示最後存活者) -->
+                <div id="winnerOverlay" class="hidden pointer-events-none absolute inset-0 flex flex-col items-center justify-center">
+                    <div class="bg-slate-950/80 backdrop-blur-md border border-amber-400/50 rounded-2xl px-6 py-4 text-center shadow-[0_0_30px_rgba(251,191,36,0.25)]">
+                        <div class="text-xs uppercase tracking-widest text-amber-400/80 font-semibold mb-1">最後存活的點</div>
+                        <div id="winnerNumber" class="text-4xl sm:text-5xl font-bold text-amber-300 font-mono">-</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 畫布下方圖例 -->
+            <div class="mt-4 flex flex-wrap items-center justify-center gap-4 text-xs text-slate-400">
+                <div class="flex items-center gap-1.5">
+                    <span class="w-3 h-3 rounded-full bg-slate-600 border border-slate-400 inline-block"></span>
+                    <span>等待中</span>
+                </div>
+                <div class="flex items-center gap-1.5">
+                    <span class="w-3 h-3 rounded-full bg-cyan-400 shadow-[0_0_8px_#22d3ee] inline-block"></span>
+                    <span>目前點數</span>
+                </div>
+                <div class="flex items-center gap-1.5">
+                    <span class="w-3 h-3 rounded-full bg-rose-500 shadow-[0_0_8px_#f43f5e] inline-block"></span>
+                    <span>已選中/淘汰</span>
+                </div>
+                <div class="flex items-center gap-1.5">
+                    <span class="w-3 h-3 rounded-full bg-amber-400 shadow-[0_0_10px_#fbbf24] inline-block"></span>
+                    <span>最後存活者</span>
+                </div>
+                <div class="flex items-center gap-1.5">
+                    <span class="w-3 h-3 rounded-full bg-emerald-400 shadow-[0_0_10px_#34d399] inline-block"></span>
+                    <span class="text-emerald-300 font-medium">A 型連三點 (x, x-1, x+1)</span>
+                </div>
+            </div>
+        </section>
+
+        <!-- 右側：控制面板與紀錄區 -->
+        <aside class="lg:col-span-4 flex flex-col gap-5">
+            
+            <!-- 參數控制卡片 -->
+            <div class="bg-slate-900/60 border border-slate-800 rounded-2xl p-5 shadow-xl">
+                <h2 class="text-sm font-semibold uppercase tracking-wider text-slate-400 mb-4 flex items-center gap-2">
+                    <svg class="w-4 h-4 text-cyan-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6V4m0 2a2 2 0 100 4m0-4a2 2 0 110 4m-6 8a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4m6 6v10m6-2a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4"></path></svg>
+                    參數設定
+                </h2>
+
+                <div class="space-y-4">
+                    <!-- 總點數 m -->
+                    <div>
+                        <div class="flex justify-between items-center mb-1.5">
+                            <label for="inputM" class="text-sm text-slate-300">總點數 (m)</label>
+                            <span id="valM" class="text-sm font-mono font-bold text-cyan-400 bg-cyan-950/50 px-2 py-0.5 rounded">17</span>
+                        </div>
+                        <input id="inputM" type="range" min="3" max="200" value="17" class="w-full accent-cyan-400 cursor-pointer">
+                    </div>
+
+                    <!-- 步數 n -->
+                    <div>
+                        <div class="flex justify-between items-center mb-1.5">
+                            <label for="inputN" class="text-sm text-slate-300">每次數幾個 (n)</label>
+                            <span id="valN" class="text-sm font-mono font-bold text-purple-400 bg-purple-950/50 px-2 py-0.5 rounded">3</span>
+                        </div>
+                        <input id="inputN" type="range" min="1" max="100" value="3" class="w-full accent-purple-400 cursor-pointer">
+                    </div>
+
+                    <!-- 動畫速度 -->
+                    <div>
+                        <div class="flex justify-between items-center mb-1.5">
+                            <label for="inputSpeed" class="text-sm text-slate-300">連線速度</label>
+                            <span id="valSpeed" class="text-xs font-mono text-slate-400">中速</span>
+                        </div>
+                        <input id="inputSpeed" type="range" min="1" max="100" value="65" class="w-full accent-blue-400 cursor-pointer">
+                    </div>
+
+                    <!-- 顯示編號切換 -->
+                    <label class="flex items-center justify-between pt-2 border-t border-slate-800/80 cursor-pointer select-none">
+                        <span class="text-sm text-slate-300">顯示點的編號</span>
+                        <input id="toggleNumbers" type="checkbox" checked class="w-4 h-4 rounded accent-cyan-400 cursor-pointer">
+                    </label>
+                </div>
+
+                <!-- 播放控制按鈕群 -->
+                <div class="grid grid-cols-3 gap-2.5 mt-6">
+                    <button id="btnPlay" class="col-span-2 py-2.5 px-4 rounded-xl bg-gradient-to-r from-cyan-500 to-blue-600 hover:from-cyan-400 hover:to-blue-500 active:scale-95 text-white font-semibold text-sm shadow-lg shadow-cyan-500/20 transition flex items-center justify-center gap-2 cursor-pointer">
+                        <svg id="playIcon" class="w-4 h-4" fill="currentColor" viewBox="0 0 20 20"><path d="M6.3 2.841A1.5 1.5 0 004 4.11V15.89a1.5 1.5 0 002.3 1.269l9.344-5.89a1.5 1.5 0 000-2.538L6.3 2.84z"/></svg>
+                        <span id="playText">開始繪製</span>
+                    </button>
+                    <button id="btnReset" class="py-2.5 px-3 rounded-xl bg-slate-800 hover:bg-slate-700 active:scale-95 text-slate-200 font-medium text-sm border border-slate-700 transition cursor-pointer">
+                        重置
+                    </button>
+                </div>
+                <div class="grid grid-cols-2 gap-2.5 mt-2.5">
+                    <button id="btnStep" class="py-2 px-3 rounded-xl bg-slate-800/80 hover:bg-slate-700/80 active:scale-95 text-slate-300 text-xs font-medium border border-slate-700/70 transition cursor-pointer">
+                        單步執行
+                    </button>
+                    <button id="btnInstant" class="py-2 px-3 rounded-xl bg-slate-800/80 hover:bg-slate-700/80 active:scale-95 text-amber-300 text-xs font-medium border border-amber-500/30 transition cursor-pointer">
+                        直接完成芒星
+                    </button>
+                </div>
+            </div>
+
+            <!-- A 型連三點監測面板 -->
+            <div class="bg-emerald-950/20 border border-emerald-500/30 rounded-2xl p-4 shadow-xl">
+                <div class="flex items-center justify-between mb-2">
+                    <span class="text-xs font-semibold uppercase tracking-wider text-emerald-300">A 型結構監測 (b = n+1)</span>
+                    <span id="typeAStatus" class="px-2 py-0.5 rounded-full text-[11px] font-mono bg-slate-800 text-slate-300 border border-slate-700">-</span>
+                </div>
+                <div class="grid grid-cols-2 gap-2 text-xs mb-2">
+                    <div class="bg-slate-900/70 rounded-lg px-2.5 py-1.5 border border-slate-800">
+                        <div class="text-slate-400 text-[11px]">理論壽命 L(n)</div>
+                        <div id="typeALife" class="font-mono font-bold text-emerald-300 text-sm">-</div>
+                    </div>
+                    <div class="bg-slate-900/70 rounded-lg px-2.5 py-1.5 border border-slate-800">
+                        <div class="text-slate-400 text-[11px]">偵測到的 A 型三點</div>
+                        <div id="typeAPoints" class="font-mono font-bold text-cyan-200 text-sm truncate">無</div>
+                    </div>
+                    <div class="bg-slate-900/70 rounded-lg px-2.5 py-1.5 border border-slate-800">
+                        <div class="text-slate-400 text-[11px]">進位座標 (N, i, K)</div>
+                        <div id="typeAIK" class="font-mono font-bold text-purple-300 text-xs">-</div>
+                    </div>
+                    <div class="bg-slate-900/70 rounded-lg px-2.5 py-1.5 border border-slate-800">
+                        <div class="text-slate-400 text-[11px]">定理 2 邊界 (j*, K*)</div>
+                        <div id="typeAJStar" class="font-mono font-bold text-amber-300 text-xs">-</div>
+                    </div>
+                </div>
+                <div class="text-[11px] text-slate-400 mb-1.5">壽命與纖維碰撞實測快捷鍵：</div>
+                <div class="flex flex-wrap gap-1.5">
+                    <button class="preset-btn px-2 py-1 rounded-md text-[11px] font-mono bg-emerald-950/60 hover:bg-emerald-900/60 border border-emerald-700/50 text-emerald-300 transition cursor-pointer" data-m="8" data-n="7">8-7 (出生)</button>
+                    <button class="preset-btn px-2 py-1 rounded-md text-[11px] font-mono bg-emerald-950/60 hover:bg-emerald-900/60 border border-emerald-700/50 text-emerald-300 transition cursor-pointer" data-m="25" data-n="7">25-7</button>
+                    <button class="preset-btn px-2 py-1 rounded-md text-[11px] font-mono bg-amber-950/60 hover:bg-amber-900/60 border border-amber-700/50 text-amber-300 transition cursor-pointer" data-m="88" data-n="7">88-7 (L=88)</button>
+                    <button class="preset-btn px-2 py-1 rounded-md text-[11px] font-mono bg-cyan-950/60 hover:bg-cyan-900/60 border border-cyan-700/50 text-cyan-300 transition cursor-pointer" data-m="88" data-n="67">88-67 (碰撞L=88)</button>
+                    <button class="preset-btn px-2 py-1 rounded-md text-[11px] font-mono bg-rose-950/60 hover:bg-rose-900/60 border border-rose-700/50 text-rose-300 transition cursor-pointer" data-m="89" data-n="7">89-7 (破壞)</button>
+                    <button class="preset-btn px-2 py-1 rounded-md text-[11px] font-mono bg-purple-950/60 hover:bg-purple-900/60 border border-purple-700/50 text-purple-300 transition cursor-pointer" data-m="115" data-n="18">115-18 (碰撞)</button>
+                    <button class="preset-btn px-2 py-1 rounded-md text-[11px] font-mono bg-purple-950/60 hover:bg-purple-900/60 border border-purple-700/50 text-purple-300 transition cursor-pointer" data-m="115" data-n="25">115-25 (碰撞)</button>
+                </div>
+            </div>
+            <!-- 芒星預設圖案快捷鍵 -->
+            <div class="bg-slate-900/60 border border-slate-800 rounded-2xl p-4">
+                <div class="text-xs font-semibold text-slate-400 mb-2.5">經典芒星推薦 (m-n)</div>
+                <div class="flex flex-wrap gap-2">
+                    <button class="preset-btn px-2.5 py-1.5 rounded-lg text-xs font-mono bg-slate-800 hover:bg-slate-700 border border-slate-700 text-cyan-300 transition cursor-pointer" data-m="17" data-n="3">17-3</button>
+                    <button class="preset-btn px-2.5 py-1.5 rounded-lg text-xs font-mono bg-slate-800 hover:bg-slate-700 border border-slate-700 text-cyan-300 transition cursor-pointer" data-m="24" data-n="7">24-7</button>
+                    <button class="preset-btn px-2.5 py-1.5 rounded-lg text-xs font-mono bg-slate-800 hover:bg-slate-700 border border-slate-700 text-cyan-300 transition cursor-pointer" data-m="36" data-n="11">36-11</button>
+                    <button class="preset-btn px-2.5 py-1.5 rounded-lg text-xs font-mono bg-slate-800 hover:bg-slate-700 border border-slate-700 text-cyan-300 transition cursor-pointer" data-m="41" data-n="3">41-3 (經典)</button>
+                    <button class="preset-btn px-2.5 py-1.5 rounded-lg text-xs font-mono bg-slate-800 hover:bg-slate-700 border border-slate-700 text-cyan-300 transition cursor-pointer" data-m="60" data-n="17">60-17</button>
+                </div>
+            </div>
+
+            <!-- 選中與連線順序紀錄 -->
+            <div class="flex-1 bg-slate-900/60 border border-slate-800 rounded-2xl p-5 shadow-xl flex flex-col min-h-[180px]">
+                <div class="flex items-center justify-between mb-3">
+                    <h2 class="text-sm font-semibold uppercase tracking-wider text-slate-400">
+                        連線紀錄 (<span id="recordRule" class="text-amber-300 font-mono">17-3</span>)
+                    </h2>
+                    <span id="progressText" class="text-xs font-mono text-slate-500">0 / 17</span>
+                </div>
+                <div id="sequenceLog" class="flex-1 overflow-y-auto max-h-48 flex flex-wrap content-start gap-1.5 pr-1">
+                    <span class="text-xs text-slate-500 italic">點擊「開始繪製」或「直接完成芒星」以產生連線順序...</span>
+                </div>
+            </div>
+
+        </aside>
+    </main>
+
+    <script>
+        // 取得 DOM 元素
+        const canvas = document.getElementById('josephusCanvas');
+        const ctx = canvas.getContext('2d');
+        const canvasContainer = document.getElementById('canvasContainer');
+
+        const inputM = document.getElementById('inputM');
+        const inputN = document.getElementById('inputN');
+        const inputSpeed = document.getElementById('inputSpeed');
+        const toggleNumbers = document.getElementById('toggleNumbers');
+
+        const valM = document.getElementById('valM');
+        const valN = document.getElementById('valN');
+        const valSpeed = document.getElementById('valSpeed');
+        const ruleDisplay = document.getElementById('ruleDisplay');
+        const recordRule = document.getElementById('recordRule');
+        const progressText = document.getElementById('progressText');
+        const statusBadge = document.getElementById('statusBadge');
+
+        const btnPlay = document.getElementById('btnPlay');
+        const playIcon = document.getElementById('playIcon');
+        const playText = document.getElementById('playText');
+        const btnReset = document.getElementById('btnReset');
+        const btnStep = document.getElementById('btnStep');
+        const btnInstant = document.getElementById('btnInstant');
+
+        const sequenceLog = document.getElementById('sequenceLog');
+        const winnerOverlay = document.getElementById('winnerOverlay');
+        const winnerNumber = document.getElementById('winnerNumber');
+
+        // 模擬狀態變數
+        let m = 17;
+        let n = 3;
+        let alive = [];          // 尚未被選中的點 (編號 1..m)
+        let eliminated = [];     // 已被選中/淘汰的點順序
+        let currentIndex = 0;    // 目前在 alive 陣列中的索引
+        let activeHighlight = -1;// 目前剛選中的點編號
+        let isPlaying = false;
+        let timerId = null;
+        let pointsCoords = [];   // 儲存每個點在圓周上的座標
+        const typeAStatusEl = document.getElementById('typeAStatus');
+        const typeALifeEl = document.getElementById('typeALife');
+        const typeAPointsEl = document.getElementById('typeAPoints');
+        const typeAIKEl = document.getElementById('typeAIK');
+        const typeAJStarEl = document.getElementById('typeAJStar');
+
+        /**
+         * 同步 fiber_ik_simulator.c 與 double_carry_boundary_check.c：
+         * 計算 A 型壽命 L(n)、進位座標 (N, i_d, K) 與首次雙重進位邊界 (j*, K*)
+         */
+        function calcTypeADetails(nVal) {
+            if (nVal < 4) return null; // b=4 (n=3) 無法區分偏移量，不列入統計
+            const N = nVal - 1;
+            let r = 2;
+            let C = 0;
+            let i = 0;
+            let id = -1;
+            let Kd = -1;
+            let jstar = -1;
+            let Kstar = -1;
+
+            // 同時追蹤死亡時刻 i_d 與自由軌道首次雙重進位時刻 j*
+            while ((id < 0 || jstar < 0) && i < 200000) {
+                if (id < 0 && i >= 1 && r < 2) {
+                    id = i;
+                    Kd = C;
+                }
+                const total = r + i + 3 + C;
+                const e = Math.floor(total / N);
+                const rr = total % N;
+                if (e >= 2 && jstar < 0) {
+                    jstar = i;
+                    Kstar = C;
+                }
+                r = rr;
+                C += e;
+                i++;
+            }
+            return {
+                N,
+                i: id,
+                K: Kd,
+                L: N + 2 + id + Kd,
+                jstar,
+                Kstar
+            };
+        }
+
+        /**
+         * 在目前的 eliminated 序列中偵測所有 (x, x-1, x+1) 的 A 型連三點結構
+         */
+        function findTypeATriples() {
+            const pointIds = new Set();
+            const edgeIndices = new Set();
+            const triples = [];
+
+            if (m >= 5 && eliminated.length >= 3) {
+                for (let i = 0; i <= eliminated.length - 3; i++) {
+                    const p1 = eliminated[i];
+                    const p2 = eliminated[i + 1];
+                    const p3 = eliminated[i + 2];
+                    const prevId = ((p1 - 2 + m) % m) + 1;
+                    const nextId = (p1 % m) + 1;
+
+                    if (p2 === prevId && p3 === nextId) {
+                        pointIds.add(p1);
+                        pointIds.add(p2);
+                        pointIds.add(p3);
+                        edgeIndices.add(i);
+                        edgeIndices.add(i + 1);
+                        triples.push(`${p1}→${p2}→${p3}`);
+                    }
+                }
+            }
+            return { pointIds, edgeIndices, triples };
+        }
+
+        /**
+         * 更新右側 A 型監測面板的文字與狀態標籤
+         */
+        function updateTypeAInfo(typeAResult) {
+            const info = calcTypeADetails(n);
+            if (info === null) {
+                typeALifeEl.textContent = '不適用 (n<4)';
+                typeAIKEl.textContent = '-';
+                typeAJStarEl.textContent = '-';
+                typeAStatusEl.textContent = '無定義';
+                typeAStatusEl.className = 'px-2 py-0.5 rounded-full text-[11px] font-mono bg-slate-800 text-slate-400 border border-slate-700';
+            } else {
+                const lifeL = info.L;
+                typeALifeEl.textContent = `${lifeL} (區間 ${n + 1}..${lifeL})`;
+                typeAIKEl.textContent = `(${info.N}, ${info.i}, ${info.K})`;
+                const regime = info.i < info.jstar ? '單次(S)' : '多重(M)';
+                typeAJStarEl.textContent = `(${info.jstar}, ${info.Kstar}) ${regime}`;
+
+                if (m < n + 1) {
+                    typeAStatusEl.textContent = `未出生 (需 m≥${n + 1})`;
+                    typeAStatusEl.className = 'px-2 py-0.5 rounded-full text-[11px] font-mono bg-slate-800 text-slate-400 border border-slate-700';
+                } else if (m <= lifeL) {
+                    typeAStatusEl.textContent = m === lifeL ? '壽命極限!' : '存活中';
+                    typeAStatusEl.className = 'px-2 py-0.5 rounded-full text-[11px] font-mono bg-emerald-950/80 text-emerald-300 border border-emerald-500/60';
+                } else {
+                    typeAStatusEl.textContent = '已破壞 (m>L)';
+                    typeAStatusEl.className = 'px-2 py-0.5 rounded-full text-[11px] font-mono bg-rose-950/80 text-rose-300 border border-rose-500/60';
+                }
+            }
+
+            const detected = typeAResult ? typeAResult.triples : [];
+            typeAPointsEl.textContent = detected.length > 0 ? detected.join(', ') : '尚未出現 / 無';
+        }
+
+        /**
+         * 調整 Canvas 尺寸以符合容器並支援高解析度 (DPR)
+         */
+        function resizeCanvas() {
+            const dpr = window.devicePixelRatio || 1;
+            const width = canvasContainer.clientWidth;
+            const height = canvasContainer.clientHeight;
+            canvas.width = width * dpr;
+            canvas.height = height * dpr;
+            ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+            calculatePoints();
+            drawScene();
+        }
+
+        /**
+         * 更新狀態徽章文字與樣式
+         */
+        function updateStatus(text, colorClasses) {
+            statusBadge.textContent = text;
+            statusBadge.className = `px-3 py-1 rounded-full text-xs font-medium border ${colorClasses}`;
+        }
+
+        /**
+         * 重置模擬狀態
+         */
+        function resetSimulation() {
+            stopAnimation();
+            m = parseInt(inputM.value, 10);
+            n = parseInt(inputN.value, 10);
+
+            valM.textContent = m;
+            valN.textContent = n;
+            ruleDisplay.textContent = `規則：${m}-${n}`;
+            recordRule.textContent = `${m}-${n}`;
+            progressText.textContent = `0 / ${m}`;
+
+            alive = Array.from({ length: m }, (_, i) => i + 1);
+            eliminated = [];
+            currentIndex = 0;
+            activeHighlight = -1;
+
+            updateTypeAInfo(null);
+            winnerOverlay.classList.add('hidden');
+            sequenceLog.innerHTML = '<span class="text-xs text-slate-500 italic">點擊「開始繪製」或「直接完成芒星」以產生連線順序...</span>';
+            updateStatus('準備就緒', 'bg-slate-800 text-slate-300 border-slate-700');
+
+            calculatePoints();
+            drawScene();
+        }
+
+        /**
+         * 依據總點數動態取得視覺元素尺寸（點半徑、字體大小、文字偏移量）
+         */
+        function getVisualMetrics() {
+            const dotRadius = m > 50 ? 2.5 : (m > 30 ? 3.5 : 4.5);
+            const fontSize = m > 50 ? 9 : (m > 30 ? 11 : 12);
+            const textOffset = dotRadius + (m > 50 ? 9 : 12);
+            return { dotRadius, fontSize, textOffset };
+        }
+
+        /**
+         * 動態計算圓環最大可用半徑（避免硬編碼比例，且確保文字不裁切）
+         */
+        function getRingRadius(cx, cy) {
+            const { dotRadius, fontSize, textOffset } = getVisualMetrics();
+            const showNums = toggleNumbers.checked;
+            // 依據是否顯示編號動態保留外圍安全邊距
+            const outerPadding = showNums
+                ? textOffset + fontSize * 1.15
+                : dotRadius * 1.8 + 8;
+            return Math.max(20, Math.min(cx, cy) - outerPadding);
+        }
+
+        /**
+         * 計算 m 個點在圓周上的座標（1 號點位於正上方 12 點鐘方向）
+         */
+        function calculatePoints() {
+            const width = canvasContainer.clientWidth;
+            const height = canvasContainer.clientHeight;
+            const cx = width / 2;
+            const cy = height / 2;
+            const radius = getRingRadius(cx, cy);
+
+            pointsCoords = [];
+            for (let i = 0; i < m; i++) {
+                // 從 -90 度 (正上方) 開始順時針排列
+                const angle = (Math.PI * 2 * i) / m - Math.PI / 2;
+                pointsCoords.push({
+                    id: i + 1,
+                    x: cx + radius * Math.cos(angle),
+                    y: cy + radius * Math.sin(angle),
+                    angle: angle
+                });
+            }
+        }
+
+        /**
+         * 執行一步約瑟夫淘汰邏輯
+         * @returns {boolean} 是否還有下一步
+         */
+        function stepOnce() {
+            if (alive.length === 0) {
+                finishSimulation();
+                return false;
+            }
+
+            // 計算下一個要選中/淘汰的索引
+            currentIndex = (currentIndex + n - 1) % alive.length;
+            const selectedId = alive.splice(currentIndex, 1)[0];
+            eliminated.push(selectedId);
+            activeHighlight = selectedId;
+
+            // 更新紀錄 UI
+            appendLogBadge(selectedId, eliminated.length === m);
+            progressText.textContent = `${eliminated.length} / ${m}`;
+
+            drawScene();
+
+            if (alive.length === 0) {
+                finishSimulation();
+                return false;
+            }
+            return true;
+        }
+
+        /**
+         * 完成模擬時顯示最後存活者
+         */
+        function finishSimulation() {
+            stopAnimation();
+            const survivor = eliminated[eliminated.length - 1];
+            winnerNumber.textContent = survivor;
+            winnerOverlay.classList.remove('hidden');
+            updateStatus(`完成 (${m}-${n})`, 'bg-amber-950/60 text-amber-300 border-amber-600/60');
+        }
+
+        /**
+         * 在紀錄區新增一個選中編號的標籤
+         */
+        function appendLogBadge(id, isLast) {
+            if (eliminated.length === 1) {
+                sequenceLog.innerHTML = '';
+            }
+            const span = document.createElement('span');
+            if (isLast) {
+                span.className = 'px-2 py-0.5 rounded-md text-xs font-mono font-bold bg-amber-500/20 text-amber-300 border border-amber-400/60';
+                span.textContent = `${id} ★`;
+            } else {
+                span.className = 'px-2 py-0.5 rounded-md text-xs font-mono bg-slate-800 text-cyan-200 border border-slate-700';
+                span.textContent = id;
+            }
+            sequenceLog.appendChild(span);
+            // 自動捲動到底部
+            sequenceLog.scrollTop = sequenceLog.scrollHeight;
+        }
+
+        /**
+         * 取得目前速度滑桿對應的延遲毫秒數
+         */
+        function getDelayMs() {
+            const val = parseInt(inputSpeed.value, 10);
+            if (val > 80) valSpeed.textContent = '極快';
+            else if (val > 50) valSpeed.textContent = '中速';
+            else valSpeed.textContent = '慢速';
+            // 範圍：20ms (極快) ~ 600ms (慢速)
+            return Math.round(620 - val * 6);
+        }
+
+        /**
+         * 開始連續播放動畫
+         */
+        function startAnimation() {
+            if (alive.length === 0) {
+                resetSimulation();
+            }
+            isPlaying = true;
+            playText.textContent = '暫停';
+            playIcon.innerHTML = '<path d="M5.75 3a.75.75 0 00-.75.75v12.5c0 .414.336.75.75.75h1.5a.75.75 0 00.75-.75V3.75A.75.75 0 007.25 3h-1.5zM12.75 3a.75.75 0 00-.75.75v12.5c0 .414.336.75.75.75h1.5a.75.75 0 00.75-.75V3.75a.75.75 0 00-.75-.75h-1.5z"/>';
+            updateStatus('繪製芒星中...', 'bg-cyan-950/60 text-cyan-300 border-cyan-600/60');
+
+            function loop() {
+                if (!isPlaying) return;
+                const hasMore = stepOnce();
+                if (hasMore) {
+                    timerId = setTimeout(loop, getDelayMs());
+                }
+            }
+            loop();
+        }
+
+        /**
+         * 停止/暫停播放動畫
+         */
+        function stopAnimation() {
+            isPlaying = false;
+            if (timerId) {
+                clearTimeout(timerId);
+                timerId = null;
+            }
+            playText.textContent = alive.length === 0 ? '重新繪製' : '開始繪製';
+            playIcon.innerHTML = '<path d="M6.3 2.841A1.5 1.5 0 004 4.11V15.89a1.5 1.5 0 002.3 1.269l9.344-5.89a1.5 1.5 0 000-2.538L6.3 2.84z"/>';
+            if (alive.length > 0 && eliminated.length > 0) {
+                updateStatus('已暫停', 'bg-slate-800 text-slate-300 border-slate-700');
+            }
+        }
+
+        /**
+         * 直接完成所有步驟並繪製完整芒星
+         */
+        function runInstant() {
+            resetSimulation();
+            sequenceLog.innerHTML = '';
+            while (alive.length > 0) {
+                currentIndex = (currentIndex + n - 1) % alive.length;
+                const selectedId = alive.splice(currentIndex, 1)[0];
+                eliminated.push(selectedId);
+                appendLogBadge(selectedId, alive.length === 0);
+            }
+            activeHighlight = eliminated[eliminated.length - 1];
+            progressText.textContent = `${m} / ${m}`;
+            drawScene();
+            finishSimulation();
+        }
+
+        /**
+         * 繪製整個圓環、芒星連線與所有點
+         */
+        function drawScene() {
+            const width = canvasContainer.clientWidth;
+            const height = canvasContainer.clientHeight;
+            const cx = width / 2;
+            const cy = height / 2;
+            const radius = getRingRadius(cx, cy);
+
+            // 清空畫布
+            ctx.clearRect(0, 0, width, height);
+            const typeA = findTypeATriples();
+            updateTypeAInfo(typeA);
+
+            // 1. 繪製底層參考圓環
+            ctx.beginPath();
+            ctx.arc(cx, cy, radius, 0, Math.PI * 2);
+            ctx.strokeStyle = 'rgba(148, 163, 184, 0.16)';
+            ctx.lineWidth = 1;
+            ctx.setLineDash([4, 6]);
+            ctx.stroke();
+            ctx.setLineDash([]);
+
+            // 2. 繪製芒星連線（依 eliminated 陣列順序連線）
+            if (eliminated.length > 1) {
+                for (let i = 0; i < eliminated.length - 1; i++) {
+                    const p1 = pointsCoords[eliminated[i] - 1];
+                    const p2 = pointsCoords[eliminated[i + 1] - 1];
+
+                    // 隨順序漸變的霓虹色相 (青色 -> 藍色 -> 紫色 -> 粉紅 -> 金色)
+                    const progress = i / (m - 1);
+                    const hue = 190 + progress * 170; // 190(Cyan) ~ 360(Red/Amber)
+                    const alpha = 0.35 + progress * 0.6;
+
+                    ctx.beginPath();
+                    ctx.moveTo(p1.x, p1.y);
+                    ctx.lineTo(p2.x, p2.y);
+                    ctx.strokeStyle = `hsla(${hue % 360}, 90%, 62%, ${alpha})`;
+                    // 若屬於 A 型連三點的兩段連線，優先以翡翠綠高亮
+                    const isTypeAEdge = typeA.edgeIndices.has(i);
+                    const isLatest = (i === eliminated.length - 2);
+                    if (isTypeAEdge) {
+                        ctx.strokeStyle = '#34d399';
+                        ctx.lineWidth = 2.8;
+                        ctx.shadowColor = '#10b981';
+                        ctx.shadowBlur = 14;
+                    } else {
+                        ctx.lineWidth = isLatest ? 1.8 : 0.9;
+                        if (isLatest) {
+                            ctx.shadowColor = `hsl(${hue % 360}, 95%, 65%)`;
+                            ctx.shadowBlur = 10;
+                        } else {
+                            ctx.shadowBlur = 0;
+                        }
+                    }
+                    ctx.stroke();
+                }
+                ctx.shadowBlur = 0;
+            }
+
+            // 3. 繪製圓周上的所有點與編號
+            const showNums = toggleNumbers.checked;
+            const eliminatedSet = new Set(eliminated);
+            const lastWinner = (alive.length === 0 && eliminated.length > 0) ? eliminated[eliminated.length - 1] : -1;
+
+            // 取得動態視覺尺寸
+            const { dotRadius, fontSize, textOffset } = getVisualMetrics();
+
+            pointsCoords.forEach(p => {
+                const isEliminated = eliminatedSet.has(p.id);
+                const isActive = (p.id === activeHighlight);
+                const isWinner = (p.id === lastWinner);
+                const isTypeA = typeA.pointIds.has(p.id);
+
+                // 繪製點本體
+                ctx.beginPath();
+                ctx.arc(p.x, p.y, isWinner || isActive || isTypeA ? dotRadius * 1.45 : dotRadius, 0, Math.PI * 2);
+
+                if (isWinner) {
+                    ctx.fillStyle = '#fbbf24';
+                    ctx.shadowColor = '#fbbf24';
+                    ctx.shadowBlur = 16;
+                } else if (isActive) {
+                    ctx.fillStyle = '#22d3ee';
+                    ctx.shadowColor = '#22d3ee';
+                    ctx.shadowBlur = 14;
+                } else if (isTypeA) {
+                    ctx.fillStyle = '#10b981';
+                    ctx.shadowColor = '#34d399';
+                    ctx.shadowBlur = 14;
+                } else if (isEliminated) {
+                    ctx.fillStyle = '#f43f5e';
+                    ctx.shadowBlur = 0;
+                } else {
+                    ctx.fillStyle = '#334155';
+                    ctx.shadowBlur = 0;
+                }
+                ctx.fill();
+
+                // 點的邊框
+                ctx.lineWidth = isTypeA ? 1.5 : 1;
+                ctx.strokeStyle = isWinner ? '#fef08a' : (isActive ? '#cffafe' : (isTypeA ? '#a7f3d0' : (isEliminated ? '#fb7185' : '#64748b')));
+                ctx.stroke();
+                ctx.shadowBlur = 0;
+
+                // 繪製編號文字
+                if (showNums) {
+                    const tx = p.x + textOffset * Math.cos(p.angle);
+                    const ty = p.y + textOffset * Math.sin(p.angle);
+                    ctx.font = `${isWinner || isActive || isTypeA ? 'bold ' : ''}${fontSize}px "Inter", monospace`;
+                    ctx.textAlign = 'center';
+                    ctx.textBaseline = 'middle';
+                    ctx.fillStyle = isWinner ? '#fde047' : (isActive ? '#67e8f9' : (isTypeA ? '#6ee7b7' : (isEliminated ? '#94a3b8' : '#e2e8f0')));
+                    ctx.fillText(p.id.toString(), tx, ty);
+                }
+            });
+        }
+
+        // 事件監聽綁定
+        inputM.addEventListener('input', resetSimulation);
+        inputN.addEventListener('input', resetSimulation);
+        inputSpeed.addEventListener('input', getDelayMs);
+        toggleNumbers.addEventListener('change', () => {
+            calculatePoints();
+            drawScene();
+        });
+
+        btnPlay.addEventListener('click', () => {
+            if (isPlaying) {
+                stopAnimation();
+            } else {
+                startAnimation();
+            }
+        });
+
+        btnReset.addEventListener('click', resetSimulation);
+
+        btnStep.addEventListener('click', () => {
+            stopAnimation();
+            if (alive.length === 0) {
+                resetSimulation();
+            }
+            stepOnce();
+        });
+
+        btnInstant.addEventListener('click', runInstant);
+
+        // 經典預設按鈕
+        document.querySelectorAll('.preset-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                inputM.value = btn.dataset.m;
+                inputN.value = btn.dataset.n;
+                runInstant();
+            });
+        });
+
+        // 視窗縮放時自動調整畫布
+        window.addEventListener('resize', resizeCanvas);
+
+        // 初始啟動
+        window.onload = function () {
+            getDelayMs();
+            resizeCanvas();
+            resetSimulation();
+        };
+    </script>
+</body>
+</html>
