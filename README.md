@@ -1,4 +1,2 @@
 # Josephus-ring
-內容主要由AI完成。
-用戶僅提供發想。
-此處爲在由Claude計算出L(7)=88後，用戶針對L(n)的性質繼續提出疑問後，所延伸出來的成果倉庫。
+AI 協作聲明 (AI Collaboration Disclosure)本倉庫之推導、計算與文本主要由各大型語言模型協作生成，人類作者負責核心發想、問題定義與延伸探索。本專案源自 Claude 計算出 $L(7)=88$ 後，人類作者針對 $L(n)$ 的性質持續提問與引導所發展出的成果集合。The derivations, computations, and drafts in this repository were primarily generated through collaboration with multiple large language models. The human author provided the core ideation, problem formulation, and ongoing inquiry. This repository compiles the findings extended from further questioning the properties of $L(n)$ following Claude's computation of $L(7)=88$.
