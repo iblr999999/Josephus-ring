@@ -6,3 +6,5 @@ AI 協作聲明 (AI Collaboration Disclosure)
 The derivations, computations, and drafts in this repository were primarily generated through collaboration with multiple large language models. The human author provided the core ideation, problem formulation, and ongoing inquiry. This repository compiles the findings extended from further questioning the properties of $L(n)$ following Claude's computation of $L(7)=88$.
 
 內容由各家AI進行交叉比對後放出，不排除由人類數學家或更強大AI審查出漏洞的可能性。
+
+人類作者向AI提問時，尚不知學界對約瑟夫環已有約定符號，因此內文將(n,k)表述爲(m,n)，對於符號辨識的不便，敬請見諒。
