@@ -14,7 +14,7 @@ What began as observations of particular elimination phenomena gradually develop
 
 This repository aims to preserve and make publicly available the ongoing research process and its findings.
 
-AI 協作聲明 (AI Collaboration Disclosure)
+人類協作聲明（Human Collaboration Statement）
 
 本倉庫之推導、計算與文本主要由各大型語言模型協作生成，人類作者負責核心發想、問題定義與延伸探索。
 
