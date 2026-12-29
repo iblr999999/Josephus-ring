@@ -20,13 +20,13 @@ This repository aims to preserve and make publicly available the ongoing researc
 
 研究過程中，不同 AI 模型參與了問題分析、數學推導、程式撰寫與執行、數值驗證、文本整理及交叉審查。
 
-本專案的研究成果源自 Claude 計算出 $L(7)=88$ （其中函數 $L$ 的定義詳見本倉庫內相關文件）後，進一步展開的持續探索。此後，各 AI 模型在不同階段參與研究工作，逐步形成目前的成果集合。
+本專案的研究成果源自 Claude 計算出 $L(7)=88$（其中函數 $L$ 的定義詳見本倉庫內相關文件）後，進一步展開的持續探索。此後，各 AI 模型在不同階段參與研究工作，逐步形成目前的成果集合。
 
 The mathematical derivations, computational work, and written materials in this repository were produced primarily through collaboration among multiple large language models.
 
 Different AI models contributed to problem analysis, mathematical derivations, programming and execution, numerical verification, text organization, and cross-review.
 
-This project grew out of further exploration following Claude's computation of $L(7)=88$ (see the repository documents for the definition of L). AI models subsequently contributed to the research at different stages, gradually producing the collection of findings presented here.
+This project grew out of further exploration following Claude's computation of $L(7)=88$ (see the repository documents for the definition of $L$). AI models subsequently contributed to the research at different stages, gradually producing the collection of findings presented here.
 
 ## 人類協作聲明 (Human Collaboration Statement)
 
@@ -75,6 +75,7 @@ During the early stages of this research, the human author was not yet familiar 
 To preserve the original context of the research, some documents retain this earlier notation. Readers should refer to the explicit definitions in each document and pay attention to the correspondence between notations used across different documents and references.
 
 ## 免責聲明 (Disclaimer)
+
 本倉庫內容屬於探索性研究紀錄與實驗性程式計算，並非經過同行評審（Peer-Reviewed）的正式學術出版物。所有數學推導、程式碼與數值結果皆以「現狀（AS-IS）」公開提供，不對其正確性、完整性或適用性作任何明示或暗示之擔保。任何引用、使用或基於本倉庫內容進行的延伸研究與實作，其風險皆由使用者自行承擔。
 
 This repository contains exploratory research records and experimental computational results, and does not constitute a formal peer-reviewed academic publication. All mathematical derivations, source code, and numerical outputs are provided "AS-IS" without any express or implied warranties regarding accuracy, completeness, or fitness for any purpose. Users assume all risks associated with using, citing, or building upon the materials in this repository.
