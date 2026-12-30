@@ -66,11 +66,11 @@ In addition, as a comprehensive literature review has not yet been conducted, so
 
 ## 符號說明 (Notation)
 
-本研究初期，人類作者尚未掌握約瑟夫問題相關文獻中的慣用符號，因此部分早期文件採用了與既有文獻不同的參數記號，例如以 $(m,n)$ 表述，而非部分文獻常見的 $(n,k)$。
+本研究初期，人類作者尚未掌握約瑟夫問題相關文獻中的慣用符號，因此部分早期文件採用了與既有文獻不同的參數記號，例如以 $(m,n)$ 表述，而非部分文獻常見的 $(n,q)$。
 
 為保留研究過程中的原始脈絡，部分文件仍沿用早期符號。閱讀時請以各文件中的明確定義為準，並留意不同文件或文獻之間的符號對應。
 
-During the early stages of this research, the human author was not yet familiar with the conventional notation used in the literature on the Josephus problem. As a result, some early documents adopted parameter notation that differs from established conventions, such as using $(m,n)$ instead of the commonly used $(n,k)$ found in some references.
+During the early stages of this research, the human author was not yet familiar with the conventional notation used in the literature on the Josephus problem. As a result, some early documents adopted parameter notation that differs from established conventions, such as using $(m,n)$ instead of the commonly used $(n,q)$ found in some references.
 
 To preserve the original context of the research, some documents retain this earlier notation. Readers should refer to the explicit definitions in each document and pay attention to the correspondence between notations used across different documents and references.
 
