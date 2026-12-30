@@ -84,4 +84,4 @@ This repository contains exploratory research records and experimental computati
 
 本文由 ChatGPT 與 Gemini 協助撰寫。
 
-This README was written with the assistance of ChatGPT and Gemini.
+This README was also written with the assistance of ChatGPT and Gemini.
