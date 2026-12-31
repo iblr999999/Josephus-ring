@@ -36,7 +36,7 @@ This project grew out of further exploration following Claude's computation of $
 
 人類作者亦參與研究成果的判斷與取捨，對不符合原始問題或既有定義的結果提出修正要求，並決定後續探索的方向。
 
-本專案的主要數學推導、程式計算與文本撰寫由 AI 協助完成；人類作者的貢獻在於問題發起、概念引導、研究方向選擇及成果審視。
+本專案的主要數學推導、程式計算與文本撰寫主要由 AI 執行；人類作者的貢獻在於問題發起、概念引導、研究方向選擇及成果審視。
 
 The human author initiated the research questions and guided the overall direction of the project.
 
@@ -44,7 +44,7 @@ Throughout the research, the human author used observations, questions, and cont
 
 The human author also participated in evaluating and selecting research results, requesting corrections when results did not align with the original questions or established definitions, and deciding the direction of subsequent investigations.
 
-The main mathematical derivations, computational work, and writing in this project were carried out with AI assistance. The human author's contributions lie in initiating questions, guiding concepts, choosing research directions, and reviewing the results.
+The main mathematical derivations, computational work, and writing in this project were primarily carried out by AI models. The human author's contributions lie in initiating questions, guiding concepts, choosing research directions, and reviewing the results.
 
 ## 研究成果與驗證立場 (Research and Verification)
 
@@ -80,8 +80,14 @@ To preserve the original context of the research, some documents retain this ear
 
 This repository contains exploratory research records and experimental computational results, and does not constitute a formal peer-reviewed academic publication. All mathematical derivations, source code, and numerical outputs are provided "AS-IS" without any express or implied warranties regarding accuracy, completeness, or fitness for any purpose. Users assume all risks associated with using, citing, or building upon the materials in this repository.
 
+## 授權條款 (License)
+
+程式碼採用 MIT 授權（可自由使用、修改與商業化）；數學推導報告採用 CC BY 4.0 授權，歡迎驗證、完善與投稿。只要清楚保留本倉庫連結作為原始來源鏈，經獨立驗證並通過審查的成果，本人不反對後續研究者將其列為自己的發表成果。
+
+Source code is licensed under the MIT License (free to use, modify, and commercialize); mathematical derivation reports are licensed under CC BY 4.0. Feel free to verify, extend, and submit them for publication. Provided that a link to this repository is clearly preserved as the original source/provenance, the author has no objection to subsequent researchers claiming independently verified and peer-reviewed results as their published work.
+
 ---
 
-本文由 ChatGPT 與 Gemini 協助撰寫。
+本文亦由 ChatGPT 與 Gemini 協助撰寫。
 
 This README was also written with the assistance of ChatGPT and Gemini.
